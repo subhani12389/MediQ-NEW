@@ -8,6 +8,7 @@ import doctorRoutes from './routes/doctor.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import notificationRoutes from './routes/notifications.routes.js';
 import consultationsRoutes from './routes/consultations.routes.js';
+import { isMongoConnected } from './config/db.js';
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     service: 'MediQ Real-Time Queue & Digital Patient File REST API',
+    database: isMongoConnected() ? 'mongodb' : 'in-memory',
     timestamp: new Date().toISOString()
   });
 });

@@ -81,8 +81,11 @@ export const login = async (req, res) => {
 
 export const getMe = async (req, res) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
     const user = store.getUserById(req.user.id);
-    if (!user) return res.status(444).json({ error: 'User profile not found' });
+    if (!user) return res.status(404).json({ error: 'User profile not found' });
     return res.json({ user });
   } catch (error) {
     return res.status(500).json({ error: 'Failed to fetch user profile' });

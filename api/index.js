@@ -1,5 +1,11 @@
 import app from '../server/src/app.js';
+import { connectDB } from '../server/src/config/db.js';
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
+  try {
+    await connectDB();
+  } catch (err) {
+    console.warn('Serverless DB connect warning:', err.message);
+  }
   return app(req, res);
 }
