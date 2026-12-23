@@ -8,6 +8,7 @@ import doctorRoutes from './routes/doctor.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import notificationRoutes from './routes/notifications.routes.js';
 import consultationsRoutes from './routes/consultations.routes.js';
+import chatRoutes from './routes/chat.routes.js';
 import { isMongoConnected } from './config/db.js';
 
 const app = express();
@@ -34,6 +35,7 @@ app.use('/api/doctor', doctorRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/consultations', consultationsRoutes);
+app.use('/api/chat', chatRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {

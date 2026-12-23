@@ -9,6 +9,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import NotificationBanner from './components/NotificationBanner';
 import ProtectedRoute from './components/ProtectedRoute';
+import MediQChatbot from './components/MediQChatbot';
 
 import LandingPage from './pages/LandingPage';
 import HospitalSearch from './pages/HospitalSearch';
@@ -100,6 +101,7 @@ export default function App() {
                 </main>
 
                 <NotificationBanner />
+                <MediQChatbot />
                 <Footer />
               </div>
             </Router>

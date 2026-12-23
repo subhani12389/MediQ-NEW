@@ -433,6 +433,67 @@ async function runTests() {
     assert(resumeDeptRes.status === 200, 'Admin can resume department queue');
     assert(resumedDept.is_paused === false, 'Department pause state is false');
 
+    // ------------------------------------------------------------------
+    // TEST 9: AI Chatbot (Live Context, Privacy & Emergency Triage)
+    // ------------------------------------------------------------------
+    console.log('\n▶ Test Group 9: MediQ AI Chatbot');
+
+    // Reject empty message
+    const emptyChatRes = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: '   ' })
+    });
+    assert(emptyChatRes.status === 400, 'Empty chatbot message rejected with 400');
+
+    // Visitor greeting
+    const visitorChatRes = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Hello' })
+    });
+    const visitorChat = await visitorChatRes.json();
+    assert(visitorChatRes.status === 200, 'Visitor chat greeting returns 200 OK');
+    assert(typeof visitorChat.reply === 'string' && visitorChat.reply.includes('MediQ AI Assistant'), 'Greeting reply returned');
+    assert(Array.isArray(visitorChat.suggestions) && visitorChat.suggestions.length > 0, 'Quick suggestions returned');
+
+    // Patient tracks own token
+    const myTokChatRes = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${patientToken}`
+      },
+      body: JSON.stringify({ message: 'Track my token' })
+    });
+    const myTokChat = await myTokChatRes.json();
+    assert(myTokChatRes.status === 200, 'Patient token tracking chat returns 200 OK');
+    assert(myTokChat.reply.includes(`#${onlineToken.token_number}`), 'Chatbot returns authenticated patient token number');
+
+    // Patient privacy check (cannot query another patient's token #102)
+    const privacyChatRes = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${patientToken}`
+      },
+      body: JSON.stringify({ message: 'Status of token #102' })
+    });
+    const privacyChat = await privacyChatRes.json();
+    assert(privacyChatRes.status === 200, 'Privacy-guarded token query returns 200 OK');
+    assert(privacyChat.reply.toLowerCase().includes('privacy') && !privacyChat.reply.includes('Priya Nair'), 'Chatbot blocks other patient token details');
+
+    // Emergency safety triage
+    const emergencyChatRes = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'I am having severe chest pain and difficulty breathing' })
+    });
+    const emergencyChat = await emergencyChatRes.json();
+    assert(emergencyChatRes.status === 200, 'Emergency message returns 200 OK');
+    assert(emergencyChat.provider === 'mediq-safety', 'Emergency message fast-paths to mediq-safety');
+    assert(emergencyChat.reply.includes('108'), 'Emergency response directs user to call emergency services');
+
     console.log('\n======================================================');
     console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED SUCCESSFULLY!`);
     console.log('======================================================\n');
