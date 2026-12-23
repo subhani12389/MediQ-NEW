@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "npm run build --prefix client",
-    "vercel-build": "npm run build --prefix client"
+    "build": "npm install --prefix client --include=dev --no-audit --no-fund && npm run build --prefix client",
+    "vercel-build": "npm install --prefix client --include=dev --no-audit --no-fund && npm run build --prefix client"
   },
   "dependencies": {
     "cors": "^2.8.5",
